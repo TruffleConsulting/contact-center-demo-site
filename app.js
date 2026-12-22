@@ -24,7 +24,10 @@ function loadWidget(vars) {
   var convId = newUuid();
   function go() {
     if (done) return; done = true;
-    loadWidget({ source_url: location.href, sf_auth: auth || "unset", sf_conv_id: convId });
+    // Testing switch: add ?hours=open or ?hours=closed to the page address to override the team-hours check of the AI agent.
+    var hoursParam = (new URLSearchParams(location.search).get("hours") || "").toLowerCase();
+    var override = hoursParam === "open" || hoursParam === "closed" ? hoursParam : "auto";
+    loadWidget({ source_url: location.href, sf_auth: auth || "unset", sf_conv_id: convId, team_hours_override: override });
   }
   setTimeout(go, 4000); // never block the chat for long
   fetch(SF.host + "/iamessage/api/v2/authorization/unauthenticated/access-token", {
